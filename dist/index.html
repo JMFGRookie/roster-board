@@ -17,6 +17,41 @@ dialog input,.dropdown-trigger{width:100%;height:2.625rem;font:400 1rem/1.25 sys
 .dropdown-menu button,.dropdown-menu p{width:100%;text-align:left;font:400 1rem/1.25 system-ui,sans-serif;padding:8px;color:#18263e}
 .dropdown-menu button{border:0;background:white}.dropdown-menu button:is(:hover,:focus-visible),.dropdown-menu button[aria-pressed="true"]{background:#eaf0fb}
 dialog :is(input,button):focus-visible{outline:2px solid #4569be;outline-offset:2px}
+
+@media (max-width: 600px) {
+  .card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.65fr);
+    align-items: center;
+    gap: 0 6px;
+    padding: 4px 6px;
+    font-size: .875rem;
+    line-height: 1.3;
+  }
+  .card-head {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+    gap: 6px;
+  }
+  .card-head .tag {
+    justify-self: end;
+    padding: 1px 5px;
+  }
+  .card > p, .card .actions { margin: 0; }
+  .card .actions {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 4px;
+  }
+  .card .actions :is(button, select) {
+    min-height: 44px;
+    padding: 3px 4px;
+  }
+  .card .actions button { min-width: 44px; }
+  .card .actions select { width: 100%; }
+}
 </style>
 <header><h1>組隊看板</h1><p>拖曳成員卡片安排隊伍，也可以用卡片上的選單移動。</p></header>
 <main>
