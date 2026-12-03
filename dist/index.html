@@ -17,13 +17,18 @@ dialog input,.dropdown-trigger{width:100%;height:2.625rem;font:400 1rem/1.25 sys
 .dropdown-menu button,.dropdown-menu p{width:100%;text-align:left;font:400 1rem/1.25 system-ui,sans-serif;padding:8px;color:#18263e}
 .dropdown-menu button{border:0;background:white}.dropdown-menu button:is(:hover,:focus-visible),.dropdown-menu button[aria-pressed="true"]{background:#eaf0fb}
 dialog :is(input,button):focus-visible{outline:2px solid #4569be;outline-offset:2px}
+#delete-member {
+  margin-inline-start: auto;
+  color: #992b31;
+  border-color: #d99da0;
+}
 
 @media (max-width: 600px) {
   .card {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.65fr);
     align-items: center;
-    gap: 0 6px;
+    gap: 4px 6px;
     padding: 4px 6px;
     font-size: .875rem;
     line-height: 1.3;
@@ -76,7 +81,7 @@ dialog :is(input,button):focus-visible{outline:2px solid #4569be;outline-offset:
 <button type="button" class="dropdown-trigger" id="job-trigger" aria-expanded="false" aria-controls="job-options"><span id="job-label">未選擇</span><span class="chevron" aria-hidden="true"></span></button>
 <div class="dropdown-menu" id="job-options" aria-label="職業選項" hidden></div>
 </div><button type="button" id="add-job">＋ 新增職業</button>
-<div class="actions"><button type="submit" class="primary">儲存成員</button><button type="button" data-close>取消</button></div>
+<div class="actions"><button type="submit" class="primary">儲存成員</button><button type="button" data-close>取消</button><button type="button" id="delete-member" hidden>刪除成員</button></div>
 </form>
 </dialog>
 <dialog id="team-dialog">
@@ -91,6 +96,7 @@ const board = byId('board');
 const memberDialog = byId('member-dialog');
 const teamDialog = byId('team-dialog');
 const memberForm = byId('member-form');
+const deleteMember = byId('delete-member');
 const teamForm = byId('team-form');
 let state = { members: [], teams: [] };
 try {
@@ -223,6 +229,7 @@ function dissolve(teamId) {
 }
 function openMember(member) {
   editingId = member?.id ?? null;
+  deleteMember.hidden = !member;
   byId('member-title').textContent = member ? '編輯成員' : '新增成員';
   memberForm.elements.memberName.value = member?.name ?? '';
   memberForm.elements.primary.value = member?.primary ?? '';
@@ -317,6 +324,14 @@ for (const input of document.querySelectorAll('input[required]')) {
   input.title = '請輸入至少一個非空白字元';
 }
 byId('add-member').onclick = () => openMember();
+deleteMember.onclick = () => {
+  const member = state.members.find(item => item.id === editingId);
+  if (!member || !window.confirm('確定要刪除「' + member.name + '」（' + member.primary + '）的卡片嗎？')) return;
+  state.members = state.members.filter(item => item.id !== member.id);
+  memberDialog.close();
+  update('已刪除成員 ' + member.name + '。');
+  byId('add-member').focus();
+};
 byId('add-team').onclick = () => {
   let number = 1;
   while (state.teams.some(team => team.name === number + '隊')) number++;
