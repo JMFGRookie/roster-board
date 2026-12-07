@@ -303,14 +303,22 @@ function cardFor(member, jobColors) {
 }
 function render() {
   const jobs = new Set([...defaultJobs, ...state.customJobs, ...state.members.map(member => member.job)].filter(Boolean));
-  const goldenAngle = 180 * (3 - Math.sqrt(5));
-  // Stagger lightness so nearby hues are distinguishable without stronger saturation.
-  const lightnessLevels = ['87%', '92%', '96%'];
-  const jobColors = new Map([...jobs].map((job, index) => [job, {
-    hue: ((index + 1) * goldenAngle) % 360,
-    saturation: '36%',
-    lightness: lightnessLevels[index % lightnessLevels.length],
-  }]));
+  // Space hues evenly at each lightness and offset the three sets from one another.
+  const palette = [
+    { hueOffset: 8, lightness: '80%' },
+    { hueOffset: 213, lightness: '88%' },
+    { hueOffset: 169, lightness: '95%' },
+  ];
+  const jobColors = new Map([...jobs].map((job, index) => {
+    const { hueOffset, lightness } = palette[index % palette.length];
+    const hueIndex = Math.floor(index / palette.length);
+    const cycle = Math.floor(hueIndex / 6);
+    return [job, {
+      hue: (hueOffset + (hueIndex % 6) * 60 + cycle * 29) % 360,
+      saturation: '34%',
+      lightness,
+    }];
+  }));
   jobColors.set('', { hue: 220, saturation: '9%', lightness: '93%' });
   board.replaceChildren();
   byId('summary').textContent = state.members.length + ' 位成員 · ' + state.teams.length + ' 個團隊';
