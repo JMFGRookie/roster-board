@@ -31,6 +31,8 @@ dialog :is(input,button):focus-visible{outline:2px solid #4569be;outline-offset:
   color: #992b31;
   border-color: #d99da0;
 }
+#export-text { display: block; margin-top: 12px; resize: vertical; }
+#export-status { margin-top: 8px; }
 
 @media (max-width: 600px) {
   .card {
@@ -69,7 +71,7 @@ dialog :is(input,button):focus-visible{outline:2px solid #4569be;outline-offset:
 </style>
 <header><h1>組隊看板</h1><p>拖曳成員卡片安排隊伍，也可以用卡片上的選單移動。</p></header>
 <main>
-<nav aria-label="看板操作"><button class="primary" id="add-member">＋ 新增成員</button><button id="add-team">＋ 新增團隊</button><span class="count" id="summary"></span></nav>
+<nav aria-label="看板操作"><button class="primary" id="add-member">＋ 新增成員</button><button id="add-team">＋ 新增團隊</button><button type="button" id="export-roster">匯出文字</button><span class="count" id="summary"></span></nav>
 <div id="board"></div><p id="status" role="status"></p>
 </main>
 <dialog id="member-dialog">
@@ -96,6 +98,12 @@ dialog :is(input,button):focus-visible{outline:2px solid #4569be;outline-offset:
 <dialog id="team-dialog">
 <form id="team-form"><h2>新增團隊</h2><label>團隊名稱<input name="teamName" maxlength="80" required></label>
 <div class="actions"><button type="submit" class="primary">新增團隊</button><button type="button" data-close>取消</button></div></form>
+</dialog>
+<dialog id="export-dialog" aria-labelledby="export-title">
+<h2 id="export-title">匯出文字</h2>
+<textarea id="export-text" aria-label="團隊名單" rows="9" readonly></textarea>
+<div class="actions"><button type="button" class="primary" id="copy-roster" autofocus>複製</button><button type="button" data-close>關閉</button></div>
+<p id="export-status" role="status"></p>
 </dialog>
 <script>
 'use strict';
@@ -356,6 +364,40 @@ deleteMember.onclick = () => {
   update('已刪除成員 ' + member.name + '。');
   byId('add-member').focus();
 };
+const exportDialog = byId('export-dialog');
+const exportText = byId('export-text');
+const exportStatus = byId('export-status');
+const copyRoster = byId('copy-roster');
+
+byId('export-roster').onclick = () => {
+  exportText.value = state.teams.map(team => {
+    const members = state.members.filter(member => member.teamId === team.id);
+    const lines = members.map(member => `${member.primary} / ${member.job || '未選擇'}`);
+    return [team.name, ...lines].join('\n');
+  }).join('\n\n');
+  copyRoster.disabled = !exportText.value;
+  exportStatus.textContent = exportText.value ? '' : '目前沒有團隊可匯出。';
+  exportDialog.showModal();
+};
+
+copyRoster.onclick = async () => {
+  try {
+    await navigator.clipboard.writeText(exportText.value);
+  } catch {
+    exportText.focus();
+    exportText.select();
+    exportText.setSelectionRange(0, exportText.value.length);
+    try {
+      if (!document.execCommand('copy')) throw new Error('Copy unavailable');
+      copyRoster.focus();
+    } catch {
+      exportStatus.textContent = '無法自動複製，請手動複製已選取的文字。';
+      return;
+    }
+  }
+  exportStatus.textContent = '已複製到剪貼簿。';
+};
+
 byId('add-team').onclick = () => {
   let number = 1;
   while (state.teams.some(team => team.name === number + '隊')) number++;
